@@ -2,6 +2,7 @@
 
 import csv
 import os
+import time
 from collections import deque
 import threading
 from datetime import datetime, timezone
@@ -129,15 +130,17 @@ def _sync(account_id):
 def _write_transactions_csv(acct, transactions, entry):
     """Write *transactions* to a dated CSV file under csv_transactions/.
 
-    The file is named like ``{institution}_{name}_{mask}_{MM_DD_YYYY}.csv``.
+    The file is named like ``{institution}_{name}_{mask}_{MM_DD_YYYY_HH_MM}.csv``.
     If there are no transactions the entry is logged but no file is created.
     """
+    os.environ["TZ"] = "America/Denver"
+    time.tzset()
     today = datetime.now()
     acct_file_name = (
         f"{_normalize(acct['institution'])}_"
         f"{_normalize(acct['name'])}_"
         f"{_normalize(acct['mask'])}_"
-        f"{today.strftime('%m_%d_%Y')}.csv"
+        f"{today.strftime('%m_%d_%Y_%H_%M')}.csv"
     )
     csv_dir = "csv_transactions"
     os.makedirs(csv_dir, exist_ok=True)
